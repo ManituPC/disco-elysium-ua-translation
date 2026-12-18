@@ -131,3 +131,31 @@ Platform plan: Windows Steam (tested here), Steam Deck/Linux = Proton uses the s
 - Checked against another team's modified package of this translation (sent to Oleksii by a player; not in the repo):
   starting from their resources.assets with the slot set back to "Deutsch", our tool reproduces their file byte for byte.
 - In-game check on the new build is still to do (part of the 1.1 hand-over).
+
+## 2026-12-18: build 26155564 — what changed, rebuilt patches, second Windows variant
+- Clean files of the new build (Steam, Unity still 2020.3.12f1, IL2CPP metadata v27) vs the 1.1 manifest originals:
+  changed `resources.assets` (same size 3,444,764), `level0` (same size 10,940), `level2` (5,134,712 -> 5,135,088),
+  `global-metadata.dat` (12,380,944 -> 12,390,952). `collage/shared` is unchanged (sha256 8e234998…).
+- Patch targets in the new build: resources.assets 3005/3010 (skill labels) and 3000 (LanguagesNamesLockit) unchanged;
+  level0 LOADING text still path_id 49 (110/110); **level2 INT label moved 25140 -> 25142** (same PPtr (2, 9785) at
+  0x8C; PSY 25702 null); metadata literal "WIRD GELADEN" is now entry #14129 (was #14127), still exactly one.
+  The master versions of patch_int_label/patch_splash_fontsize used fixed path ids; the content-based versions from
+  the macOS branch work unchanged on the new build (taken over byte-identical).
+- The three drop-in bundles are still format-compatible: same object set / path ids / container names, identical type
+  trees and script hashes (LanguageSourceAsset, TMP_FontAsset). New lockit terms in the game: 120 GeneralLockit
+  `Conversation/<id>/{Title,Description}` (new "Modus Mullen" easter-egg conversations, internal names) and 1 dialogue
+  term (`/`). They are untranslated in our lockits/german (German/empty fallback); no UI/start-flow keys among them.
+  Our lockit keeps 3,152 legacy `Conversations/0x…` terms the game no longer has (harmless).
+- Rebuilt with the existing tools from the new originals: objects changed = resources.assets {3000, 3005},
+  level0 {49}, level2 {25142}, metadata 4 bytes of one literal entry + 24 appended bytes; everything else byte-identical.
+  `collage/shared` rebuilt from `tools/collage_translations.py` reproduces the 1.1 file byte for byte (5a580b6a…).
+- Package: new variant `windows-steam-final-cut-b26155564` first, the 1.1 variants (`windows-steam-final-cut` for build
+  23980936, `macos-steam-final-cut`) carried over unchanged with `build_package.py --carry`.
+- Installer fix: after an update over an installed old version, `_ua_backup` held OLD-build originals and a new install
+  did not refresh them, so Remove would have written old-build files over the new build. Install now replaces a backup
+  that is not this build's original when the live file is (patch kind: by orig hash; replace kind: live file is none
+  of our bundles). `updated_files` only lists files no variant knows. Covered by tools/test_game_update.py.
+- Reported black screen after character creation: it came from the LBK Launcher package (catalog "1.2.0", 14.87 MB,
+  updated 2026-10-20), which copies WHOLE `resources.assets` and `sharedassets0.assets` (+ the 3 bundles) instead of
+  patching — i.e. old-build game files over build 26155564. Not reproduced in game (the archive was not available);
+  the upstream installer never mixes builds (it refuses unknown versions).
