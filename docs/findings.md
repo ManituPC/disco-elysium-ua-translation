@@ -191,3 +191,5 @@ Platform plan: Windows Steam (tested here), Steam Deck/Linux = Proton uses the s
     its fallbacks have none either -> with "Шрифт для дислексії" on, Ukrainian text is not drawn. Fix would be a
     FontsLockitGerman change (e.g. map the Dyslexic terms to Dobra or to Cyrillic dyslexic fonts) — not done.
   * Collage texts (work/collage_ua.json) are fully covered by Dobra-Medium / SinaNova-Medium.
+- In-game check (2026-12-18): installed over the previous 1.2 install (update path; sharedassets0.assets backed up,
+  hash == package); settings show "УКРАЇНСЬКА" with Ї — confirmed by the tester.
