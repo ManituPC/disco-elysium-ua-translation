@@ -159,3 +159,13 @@ Platform plan: Windows Steam (tested here), Steam Deck/Linux = Proton uses the s
   updated 2026-10-20), which copies WHOLE `resources.assets` and `sharedassets0.assets` (+ the 3 bundles) instead of
   patching — i.e. old-build game files over build 26155564. Not reproduced in game (the archive was not available);
   the upstream installer never mixes builds (it refuses unknown versions).
+- In-game check of package 1.2 on build 26155564 (2026-12-18, Windows/Steam): installed variant
+  windows-steam-final-cut-b26155564 (all 8 hashes OK); game started with Українська already selected, Thinker
+  archetype -> intro -> Whirling-int-f2 loaded (Player.log: StartupLanguage German, NewGameMode, no new errors; the
+  `MouseOverHighlight.RefreshHighlightMaterials` NullReferenceException also appears in a clean English run).
+  Settings screen scale correct; skill names / ІНТЕЛЕКТ without squares.
+- Known issue (from PR #3, not from the update): the language list shows "УКРА НСЬКА" (Ї missing). Language names are
+  drawn with small dedicated fonts in sharedassets0.assets: "Settings Dobra-Book SDF" (248, Latin, fallbacks 250, 251,
+  252, 253, 249) and "Settings NotoSansHans-Bold SDF" (251, 256x256 atlas, the only Cyrillic one: Russian letters only,
+  no Ї/І/Є/Ґ and no Latin Ï). Fixing it needs a new glyph in that atlas, i.e. patching sharedassets0.assets (+ its
+  texture) — separate task. This also explains why the LBK package ships a whole sharedassets0.assets.
