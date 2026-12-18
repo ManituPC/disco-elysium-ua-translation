@@ -169,3 +169,25 @@ Platform plan: Windows Steam (tested here), Steam Deck/Linux = Proton uses the s
   252, 253, 249) and "Settings NotoSansHans-Bold SDF" (251, 256x256 atlas, the only Cyrillic one: Russian letters only,
   no Ї/І/Є/Ґ and no Latin Ï). Fixing it needs a new glyph in that atlas, i.e. patching sharedassets0.assets (+ its
   texture) — separate task. This also explains why the LBK package ships a whole sharedassets0.assets.
+
+## 2026-12-18: Ї in the language list fixed; glyph audit of the Ukrainian text
+- The four language labels of the settings (level2 MonoBehaviours 19640, 19647, 19778, 19797) use
+  sharedassets0.assets font 251 "Settings NotoSansHans-Bold SDF" (static 256x256 Alpha8 SDFAA atlas, padding 3,
+  point size 24; texture path_id 13 streamed from sharedassets0.assets.resS). The copies of the Settings fonts in
+  StreamingAssets/.../shared/content.bundle are not referenced by these labels.
+- `tools/patch_settings_font.py` adds Ї (U+0407) and ї (U+0457) built from the font's own "I"/"i" stem and two dots of
+  "i" (SDF union), with the same pixel-to-unit mapping as I/i; writes the atlas inline into sharedassets0.assets
+  (.resS untouched). Changed objects: 13 (Texture2D), 251 (font). build_package.py: sharedassets0.assets is a new
+  (optional) patch file, needs `work/backup/sharedassets0.assets` + `.resS` next to it.
+- Audit (all characters of the UA lockits vs the fonts that draw them, with TMP fallback chains: mod fonts ->
+  shared/content.bundle "Special Characters NotoSansSymbols-2" -> NotoSans-Medium (Latin/Greek), CJK, Roboto):
+  * Dobra/SinaNova (all normal text) cover all Ukrainian letters. Not covered, so invisible, in ~50 lines:
+    Russian letters э (23 terms, mostly "фэльв"), ё (3), Ё (1), Ы (1); combining marks U+0301 stress (12 terms),
+    U+0306/U+0308 (1 line, decomposed й/ї: Dialogue Text/0x0100000F00011801); → (Dialogue Text/0x0100002700000069),
+    ˮ (0x0100005A00006002), ² (VISCAL_SAMARAN_ACCELERATION_EQUATION). Text fixes for the translation, not fonts.
+  * CoreSansES Light SDF (HUD abbreviations, "GulimChe SDF" term) lacks Є/є/Ґ/ґ; current HUD texts (ДУМ, ПЕР, ІНВ, ЖУР,
+    День, ЗАКРИТИ ▼?) do not use them. ▼ is not covered anywhere (Russian original has the same text).
+  * Dyslexic option: FontsLockitGerman maps "Dyslexic SDF" to OpenDyslexic3 (mod bundle), which has NO Cyrillic and
+    its fallbacks have none either -> with "Шрифт для дислексії" on, Ukrainian text is not drawn. Fix would be a
+    FontsLockitGerman change (e.g. map the Dyslexic terms to Dobra or to Cyrillic dyslexic fonts) — not done.
+  * Collage texts (work/collage_ua.json) are fully covered by Dobra-Medium / SinaNova-Medium.

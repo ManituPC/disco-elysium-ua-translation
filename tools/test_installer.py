@@ -28,7 +28,9 @@ REL = Path(os.environ.get("UA_PREVIOUS_MOD", ROOT / "Disco Elysium  Ukrainian tr
 B = "StreamingAssets/AssetBundles/Windows/"
 PREVIOUS_MOD = {B + "lockits/german": REL / "lockits/german", B + "images/german": REL / "images/german", B + "fonts/english": REL / "fonts/english"}
 ORIG_SRC = {"resources.assets": BACKUP / "resources.assets", "level0": BACKUP / "level/level0", "level2": BACKUP / "level2",
-            "il2cpp_data/Metadata/global-metadata.dat": BACKUP / "metadata/global-metadata.dat", B + "collage/shared": BACKUP / "collage/shared"}
+            "il2cpp_data/Metadata/global-metadata.dat": BACKUP / "metadata/global-metadata.dat", B + "collage/shared": BACKUP / "collage/shared",
+            "sharedassets0.assets": BACKUP / "sharedassets0.assets"}
+ORIG_SRC = {k: v for k, v in ORIG_SRC.items() if k in {f["path"] for f in FILES}}
 
 CMD = [EXE] if EXE else [sys.executable, "-I", str(PKG / "installer.py")]
 fails = []

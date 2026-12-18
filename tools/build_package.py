@@ -42,10 +42,12 @@ FILES = [
     ("level2", "patch", BACKUP / "level2"),
     ("il2cpp_data/Metadata/global-metadata.dat", "patch", BACKUP / "metadata" / "global-metadata.dat"),
     (B + "collage/shared", "patch", BACKUP / "collage" / "shared"),
+    ("sharedassets0.assets", "patch", BACKUP / "sharedassets0.assets"),  # Ї in the language list (patch_settings_font.py)
     (B + "lockits/german", "replace", None),
     (B + "images/german", "replace", None),
     (B + "fonts/english", "replace", None),
 ]
+OPTIONAL = {"sharedassets0.assets"}  # added later: older snapshots do not have it
 
 
 def sha(b):
@@ -114,6 +116,9 @@ def main():
 
     files = []
     for rel, kind, orig_path in FILES:
+        if rel in OPTIONAL and not (snap / rel).exists():
+            print(f"  skip    {rel:60} (not in this snapshot)")
+            continue
         new = (snap / rel).read_bytes()
         entry = {"path": rel, "kind": kind, "new": sha(new), "size": len(new)}
         if kind == "patch":
